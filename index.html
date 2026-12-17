@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChefSync — Interactive Meal Preparation Optimizer &amp; Kitchen Challenge</title>
+  <meta name="description" content="Beat the kitchen clock with a live in-browser Genetic Algorithm for parallel meal preparation scheduling. Supports UN SDG 3: Good Health and Well-Being." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation & 5-Step Progress Stepper -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" id="btn-brand-home" aria-label="ChefSync Home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 1.5"></path>
+            <path d="M5 3L2 6"></path>
+            <path d="M22 6l-3-3"></path>
+            <path d="M9.5 2h5"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">ChefSync</span>
+          <span class="brand-sub">Kitchen Time Optimizer</span>
+        </div>
+      </button>
+
+      <nav class="stepper" aria-label="Interactive walkthrough steps">
+        <button type="button" class="step-pill active" data-step="1">
+          <span class="step-num">1</span><span class="step-label">Check-In</span>
+        </button>
+        <button type="button" class="step-pill" data-step="2">
+          <span class="step-num">2</span><span class="step-label">Rules</span>
+        </button>
+        <button type="button" class="step-pill" data-step="3">
+          <span class="step-num">3</span><span class="step-label">Meal &amp; Kitchen</span>
+        </button>
+        <button type="button" class="step-pill" data-step="4">
+          <span class="step-num">4</span><span class="step-label">Beat the AI</span>
+        </button>
+        <button type="button" class="step-pill" data-step="5">
+          <span class="step-num">5</span><span class="step-label">GA Showdown</span>
+        </button>
+      </nav>
+
+      <button type="button" class="sdg-nav-btn" id="btn-open-sdg">
+        <span>🌱</span><span>SDG 3 Impact</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ================================================================
+         STEP 1: WELCOME & CHEF CHECK-IN
+         ================================================================ -->
+    <section id="step-1" class="step-view active" aria-labelledby="hero-heading">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">🧬 Live Genetic Algorithm • Parallel Kitchen Scheduling</span>
+          <h1 id="hero-heading" class="hero-title">
+            Cook Dinner in <span class="accent">Half the Time.</span>
+          </h1>
+          <p class="hero-lead">
+            Why spend 74 minutes staring at thawing frozen prawns and a humming rice cooker?
+            <strong>ChefSync</strong> turns any multi-dish meal into a real combinatorial scheduling challenge —
+            play against our live in-browser <strong>Genetic Algorithm</strong> and reclaim your evening!
+          </p>
+
+          <div class="checkin-box">
+            <label for="chef-alias-input" class="checkin-label">Step 1 • Enter Your Chef Alias to Begin</label>
+            <div class="input-row">
+              <input
+                type="text"
+                id="chef-alias-input"
+                class="text-input"
+                maxlength="24"
+                placeholder="e.g., Chef Whisk, WokMaster, Alex..."
+                autocomplete="off"
+              />
+              <button type="button" class="btn btn-primary" id="btn-start-journey">
+                Start Challenge →
+              </button>
+            </div>
+            <div class="hero-secondary-actions">
+              <span>Takes ~60 seconds • 100% private in your browser</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-quick-optimize">
+                ⚡ Skip to Live GA Demo
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-pills">
+            <div class="hero-pill-card">
+              <span class="hero-pill-icon">🧬</span>
+              <div>
+                <strong>Real GA Solver</strong>
+                <span>Hartmann crossover &amp; SSGS run live on your device.</span>
+              </div>
+            </div>
+            <div class="hero-pill-card">
+              <span class="hero-pill-icon">💚</span>
+              <div>
+                <strong>UN SDG 3 Health</strong>
+                <span>Makes fresh home cooking faster than delivery.</span>
+              </div>
+            </div>
+            <div class="hero-pill-card">
+              <span class="hero-pill-icon">🍳</span>
+              <div>
+                <strong>Hot Together</strong>
+                <span>Synchronizes finishing times so dishes stay warm.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated Preview Showcase -->
+        <div class="showcase-card" aria-label="Optimization preview">
+          <div class="showcase-top">
+            <div>
+              <div class="showcase-title">🍤 Prawn, Spinach, Egg &amp; Corn Dinner</div>
+              <small style="color:rgba(250,247,242,0.68)">18 cooking tasks • 1 Cook • 2 Burners • 1 Rice Cooker</small>
+            </div>
+            <span class="showcase-chip">~61% Faster</span>
+          </div>
+
+          <div class="compare-block">
+            <div class="compare-row-head">
+              <span>🐢 Naive Sequential Cooking (One step at a time)</span>
+              <span class="compare-time" style="color:#FCA5A5">74 min</span>
+            </div>
+            <div class="mini-bars">
+              <div class="mini-lane">
+                <span class="mini-lane-label">Everything</span>
+                <div class="mini-track">
+                  <div class="mini-seg" style="left:0%;width:100%;background:linear-gradient(90deg,#78716C,#A8A29E)"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="compare-block highlight">
+            <div class="compare-row-head">
+              <span>🧬 ChefSync Genetic Algorithm (Parallel + Hot-Synced)</span>
+              <span class="compare-time" style="color:#86EFAC">~29 min</span>
+            </div>
+            <div class="mini-bars">
+              <div class="mini-lane">
+                <span class="mini-lane-label">👨‍🍳 Chef</span>
+                <div class="mini-track">
+                  <div class="mini-seg" style="left:0%;width:18%;background:#EA580C"></div>
+                  <div class="mini-seg" style="left:21%;width:19%;background:#EA580C"></div>
+                  <div class="mini-seg" style="left:46%;width:48%;background:#F97316"></div>
+                </div>
+              </div>
+              <div class="mini-lane">
+                <span class="mini-lane-label">🍚 Rice</span>
+                <div class="mini-track">
+                  <div class="mini-seg" style="left:7%;width:66%;background:#0284C7"></div>
+                </div>
+              </div>
+              <div class="mini-lane">
+                <span class="mini-lane-label">💧 Sink</span>
+                <div class="mini-track">
+                  <div class="mini-seg" style="left:0%;width:7%;background:#0891B2"></div>
+                  <div class="mini-seg" style="left:8%;width:33%;background:#38BDF8"></div>
+                </div>
+              </div>
+              <div class="mini-lane">
+                <span class="mini-lane-label">🔥 Burners</span>
+                <div class="mini-track">
+                  <div class="mini-seg" style="left:19%;width:20%;background:#DC2626"></div>
+                  <div class="mini-seg" style="left:58%;width:36%;background:#F59E0B"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="showcase-metrics">
+            <div class="showcase-stat">
+              <strong>+45m</strong>
+              <span>Free time saved</span>
+            </div>
+            <div class="showcase-stat">
+              <strong>6.4×10¹⁵</strong>
+              <span>Orderings (18!)</span>
+            </div>
+            <div class="showcase-stat">
+              <strong>0</strong>
+              <span>Kitchen clashes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         STEP 2: KITCHEN RULES & INTERACTIVE INTUITION
+         ================================================================ -->
+    <section id="step-2" class="step-view" aria-labelledby="rules-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">📖 Step 2 of 5 • Game Briefing</span>
+          <h2 id="rules-heading" class="section-title">How Kitchen Optimization Works</h2>
+          <p class="section-desc">
+            Welcome, <strong class="chef-name-display">Chef</strong>! Before entering the kitchen, master the three rules that turn chaotic cooking into a tight parallel symphony.
+          </p>
+        </div>
+      </div>
+
+      <div class="rules-grid">
+        <article class="card rule-card">
+          <div class="rule-num" style="background:var(--flame-soft);color:var(--flame-dark)">01</div>
+          <h3>🔪 Active vs. ♨️ Passive Tasks</h3>
+          <p>
+            <strong>Active tasks</strong> (washing, chopping, stir-frying) require your hands — a solo cook can only do 1 at a time.
+            <strong>Passive tasks</strong> (thawing frozen prawns, rice cooker steaming, boiling water, baking) run hands-free, letting you multitask!
+          </p>
+        </article>
+        <article class="card rule-card">
+          <div class="rule-num" style="background:var(--simmer-soft);color:var(--simmer-dark)">02</div>
+          <h3>🔗 Precedence &amp; Appliance Limits</h3>
+          <p>
+            Hard constraints are never broken: you cannot peel prawns before thawing them, and you cannot use 3 pans on a 2-burner stove or share 1 sink at the same second.
+          </p>
+        </article>
+        <article class="card rule-card">
+          <div class="rule-num" style="background:var(--basil-soft);color:var(--basil-dark)">03</div>
+          <h3>🏆 Minimize Time, Serve Piping Hot</h3>
+          <p>
+            Your main objective is minimizing total meal completion time (<strong>Makespan C<sub>max</sub></strong>) — which maximizes your free time — while soft penalties keep hot dishes from cooling down early!
+          </p>
+        </article>
+      </div>
+
+      <!-- Interactive Mini-Demo: The Sink Bottleneck Discovery -->
+      <div class="card intuition-card">
+        <div class="intuition-header">
+          <div>
+            <span class="badge badge-hot">⚡ Interactive 3-Second Insight</span>
+            <h3 style="margin:6px 0 2px;font-family:var(--font-display)">Why Ordering Matters: The Frozen Prawn &amp; Rice Trap</h3>
+            <p style="margin:0;font-size:0.86rem;color:var(--ink-soft)">Both thawing prawns (10m) and rinsing rice (2m) need the <strong>single kitchen sink</strong>. Toggle the starting order:</p>
+          </div>
+          <div class="toggle-group" role="tablist" aria-label="Demo order comparison">
+            <button type="button" class="toggle-btn active" id="demo-btn-bad">❌ Thaw Prawns First</button>
+            <button type="button" class="toggle-btn" id="demo-btn-good">✅ Rinse Rice First</button>
+          </div>
+        </div>
+
+        <div class="mini-demo-bars">
+          <div class="demo-lane">
+            <span class="demo-lane-name">💧 Kitchen Sink</span>
+            <div class="demo-track">
+              <div class="demo-bar" id="demo-bar-thaw" style="left:0%;width:31%;background:#0284C7">🧊 Thaw Prawns (10m)</div>
+              <div class="demo-bar" id="demo-bar-rinse" style="left:31%;width:7%;background:#EA580C">🌾 2m</div>
+            </div>
+          </div>
+          <div class="demo-lane">
+            <span class="demo-lane-name">🍚 Rice Cooker</span>
+            <div class="demo-track">
+              <div class="demo-bar" id="demo-bar-rice" style="left:38%;width:62%;background:#15803D">🍚 Soak + Steam Jasmine Rice (20m passive)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-callout bad" id="demo-callout">
+          <span><strong>Bottleneck alert!</strong> Thawing prawns blocks the sink for 10m, delaying the 20m rice cooker until minute 12.</span>
+          <strong style="font-family:var(--font-display);font-size:1.05rem">Rice ready at: 32 min</strong>
+        </div>
+      </div>
+
+      <div class="step-footer-nav">
+        <button type="button" class="btn btn-secondary" data-goto="1">← Back to Check-In</button>
+        <button type="button" class="btn btn-primary" data-goto="3">Choose Your Meal &amp; Kitchen →</button>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         STEP 3: MEAL SELECTION, KITCHEN EQUIPMENT & CUSTOM BUILDER
+         ================================================================ -->
+    <section id="step-3" class="step-view" aria-labelledby="setup-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">🍽️ Step 3 of 5 • Scenario Setup</span>
+          <h2 id="setup-heading" class="section-title">Choose Your Meal &amp; Configure Kitchen</h2>
+          <p class="section-desc">
+            Pick one of our 4 real-world multi-dish challenges (or build your own custom dinner!) and set your available cooks &amp; appliances.
+          </p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-builder">
+          🛠️ Customize / Edit Meal Tasks
+        </button>
+      </div>
+
+      <div class="meals-grid" id="meals-grid"></div>
+
+      <!-- Optional Custom Meal Editor -->
+      <div class="card custom-builder-panel" id="custom-builder-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <div>
+            <h3 style="margin:0;font-family:var(--font-display)">🛠️ Custom Meal Task Editor</h3>
+            <small style="color:var(--ink-muted)">Modify the currently selected meal — add tasks, remove steps, or change durations. The Genetic Algorithm adapts automatically!</small>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-meal-tasks">↺ Reset Meal to Default</button>
+        </div>
+
+        <div class="builder-form-grid">
+          <div>
+            <label class="field-label" for="new-task-name">Task Name</label>
+            <input type="text" id="new-task-name" class="select-input" placeholder="e.g., Boil Green Tea" maxlength="40" />
+          </div>
+          <div>
+            <label class="field-label" for="new-task-dur">Min</label>
+            <input type="number" id="new-task-dur" class="num-input" value="4" min="1" max="30" />
+          </div>
+          <div>
+            <label class="field-label" for="new-task-mode">Mode</label>
+            <select id="new-task-mode" class="select-input">
+              <option value="active">🔪 Active (Hands)</option>
+              <option value="passive">♨️ Passive (Auto)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="new-task-res">Appliance</label>
+            <select id="new-task-res" class="select-input">
+              <option value="burner">🔥 Burner</option>
+              <option value="sink">💧 Sink</option>
+              <option value="board">🪵 Prep Board</option>
+              <option value="rice_cooker">🍚 Rice Cooker</option>
+              <option value="oven">♨️ Oven</option>
+              <option value="microwave">⚡ Kettle/Micro</option>
+              <option value="">✨ None (Counter)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="new-task-dep">Must Wait For</label>
+            <select id="new-task-dep" class="select-input">
+              <option value="">No prerequisite</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-dark btn-sm" id="btn-add-custom-task" style="height:40px">+ Add</button>
+        </div>
+
+        <div id="custom-task-error" style="color:var(--crimson);font-size:0.82rem;font-weight:700;margin-bottom:8px;display:none"></div>
+        <div class="custom-task-list" id="custom-task-list"></div>
+      </div>
+
+      <div class="setup-lower-grid" style="margin-top:18px">
+        <div class="card">
+          <h3 style="margin:0 0 4px;font-family:var(--font-display)">⚙️ Your Kitchen Equipment Constraints</h3>
+          <p style="margin:0 0 12px;font-size:0.84rem;color:var(--ink-muted)">Try changing burners from 2 to 1 (dorm hotplate) or adding a helper cook to see how constraints transform the schedule!</p>
+
+          <div class="equip-row">
+            <div class="equip-info">
+              <strong>👨‍🍳 Cooks / Helpers (Active Hands)</strong>
+              <span>Max simultaneous active tasks (1 = solo cook, 2 = with helper)</span>
+            </div>
+            <div class="qty-control">
+              <button type="button" class="qty-btn" data-cap="cook" data-delta="-1">−</button>
+              <span class="qty-val" id="cap-val-cook">1</span>
+              <button type="button" class="qty-btn" data-cap="cook" data-delta="1">+</button>
+            </div>
+          </div>
+
+          <div class="equip-row">
+            <div class="equip-info">
+              <strong>🔥 Stove Burners</strong>
+              <span>Concurrent pots or pans allowed on the hob</span>
+            </div>
+            <div class="qty-control">
+              <button type="button" class="qty-btn" data-cap="burner" data-delta="-1">−</button>
+              <span class="qty-val" id="cap-val-burner">2</span>
+              <button type="button" class="qty-btn" data-cap="burner" data-delta="1">+</button>
+            </div>
+          </div>
+
+          <div class="equip-row">
+            <div class="equip-info">
+              <strong>♨️ Oven / Air Fryer Racks</strong>
+              <span>Parallel trays that can roast or bake simultaneously</span>
+            </div>
+            <div class="qty-control">
+              <button type="button" class="qty-btn" data-cap="oven" data-delta="-1">−</button>
+              <span class="qty-val" id="cap-val-oven">1</span>
+              <button type="button" class="qty-btn" data-cap="oven" data-delta="1">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="complexity-box">
+          <span class="badge" style="background:rgba(255,255,255,0.12);color:#FDBA74">📐 Combinatorial Problem Size</span>
+          <h3 style="margin:10px 0 4px;font-family:var(--font-display)" id="setup-selected-name">Prawn, Spinach, Egg &amp; Corn Dinner</h3>
+          <p style="margin:0;font-size:0.82rem;color:rgba(250,247,242,0.75)" id="setup-selected-story"></p>
+
+          <div class="complexity-stat-grid">
+            <div class="complexity-stat">
+              <small>Atomic Tasks (N)</small>
+              <strong id="stat-task-count">18</strong>
+            </div>
+            <div class="complexity-stat">
+              <small>Raw Orderings (N!)</small>
+              <strong id="stat-factorial">6.40 × 10^15</strong>
+            </div>
+            <div class="complexity-stat">
+              <small>Sequential Time</small>
+              <strong id="stat-seq-time">74 min</strong>
+            </div>
+            <div class="complexity-stat">
+              <small>Physical Lower Bound</small>
+              <strong id="stat-lower-bound">27 min</strong>
+            </div>
+          </div>
+
+          <p style="margin:0;font-size:0.78rem;color:#86EFAC">
+            ✓ NP-hard combinatorial RCPSP — brute force is impossible, making our Genetic Algorithm essential!
+          </p>
+        </div>
+      </div>
+
+      <div class="step-footer-nav">
+        <button type="button" class="btn btn-secondary" data-goto="2">← Back to Rules</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-secondary" id="btn-skip-to-ga">⚡ Skip Manual Play → Run GA</button>
+          <button type="button" class="btn btn-primary" id="btn-enter-arena">Enter Kitchen Challenge →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         STEP 4: BEAT THE ALGORITHM! (MANUAL SCHEDULING ARENA)
+         ================================================================ -->
+    <section id="step-4" class="step-view" aria-labelledby="arena-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">🎮 Step 4 of 5 • Beat the Algorithm Challenge</span>
+          <h2 id="arena-heading" class="section-title">Build Your Fastest Cooking Plan, <span class="chef-name-display">Chef</span>!</h2>
+          <p class="section-desc">
+            Tap <strong>Ready</strong> tasks in the priority order you'd start them. Our engine automatically stacks parallel passive appliances and shows your live finish clock!
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-arena-undo">↩ Undo</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-arena-autofill">✨ Auto-Fill Rest</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-arena-reset">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="scoreboard-strip">
+        <div class="score-tile">
+          <small>Tasks Scheduled</small>
+          <strong id="player-progress-val">0 / 18</strong>
+          <span class="sub" id="player-progress-sub">Tap ready cards below</span>
+        </div>
+        <div class="score-tile">
+          <small>Your Finish Clock (C<sub>max</sub>)</small>
+          <strong id="player-cmax-val" style="color:var(--flame)">— min</strong>
+          <span class="sub" id="player-vs-seq">vs. 74m sequential</span>
+        </div>
+        <div class="score-tile">
+          <small>Hot-Dish Freshness</small>
+          <strong id="player-fresh-val" style="color:var(--basil)">100%</strong>
+          <span class="sub" id="player-cool-sub">0m excess cooling</span>
+        </div>
+        <div class="score-tile">
+          <small>Composite Score (Lower = Better)</small>
+          <strong id="player-fit-val">—</strong>
+          <span class="sub">C<sub>max</sub> + 0.08·Cool + 0.02·Idle</span>
+        </div>
+      </div>
+
+      <div class="arena-grid">
+        <!-- Left: Ready & Locked Task Deck -->
+        <div class="card card-compact">
+          <div class="deck-section-title" style="margin-top:0">
+            <span style="color:var(--basil-dark)">✅ Ready to Schedule Now (<span id="ready-count">0</span>)</span>
+            <span style="font-size:0.72rem;font-weight:600;color:var(--ink-muted)">Tap to add to timeline</span>
+          </div>
+          <div class="task-deck" id="ready-task-deck"></div>
+
+          <div class="deck-section-title">
+            <span>🔒 Waiting on Prerequisites (<span id="locked-count">0</span>)</span>
+          </div>
+          <div class="task-deck" id="locked-task-deck" style="max-height:210px"></div>
+        </div>
+
+        <!-- Right: Live Player Gantt + Fine-Tune Queue -->
+        <div class="card card-compact">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <h3 style="margin:0;font-family:var(--font-display);font-size:1.05rem">📊 Your Live Kitchen Timeline</h3>
+            <div style="display:flex;gap:8px;font-size:0.74rem;font-weight:700">
+              <span class="badge badge-active">Solid = Active Hands</span>
+              <span class="badge badge-passive">Striped = Passive Auto</span>
+              <span class="badge badge-hot">Gold Rim = Serve Hot</span>
+            </div>
+          </div>
+
+          <div class="gantt-shell">
+            <div class="gantt-canvas" id="player-gantt"></div>
+          </div>
+          <div class="gantt-tooltip" id="player-gantt-tip">
+            <span>Tip: Start long passive tasks (like rice steaming or thawing) early — but watch out for single-sink clashes!</span>
+          </div>
+
+          <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:0.8rem;text-transform:uppercase;color:var(--ink-muted)">Your Priority Queue (Swap ↑ / ↓ to optimize!)</strong>
+              <span style="font-size:0.74rem;color:var(--ink-muted)">Precedence-safe moves only</span>
+            </div>
+            <div class="queue-chips" id="player-queue-chips"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer-nav">
+        <button type="button" class="btn btn-secondary" data-goto="3">← Change Meal</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-secondary" id="btn-arena-skip">Skip &amp; Watch AI Optimize</button>
+          <button type="button" class="btn btn-primary" id="btn-launch-ga">
+            🧬 Lock In Plan &amp; Unleash Genetic Algorithm →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         STEP 5: LIVE GENETIC ALGORITHM SHOWDOWN & KITCHEN SIMULATION
+         ================================================================ -->
+    <section id="step-5" class="step-view" aria-labelledby="opt-heading">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">🧬 Step 5 of 5 • Live Evolutionary Optimization</span>
+          <h2 id="opt-heading" class="section-title">Genetic Algorithm Showdown &amp; Kitchen Simulation</h2>
+          <p class="section-desc">
+            Watch our real <strong>Hartmann Activity-List Genetic Algorithm</strong> evolve live in your browser, benchmarked against Sequential Cooking, equal-budget Random Search, and your manual plan!
+          </p>
+        </div>
+      </div>
+
+      <!-- GA Live Parameters & Run Deck -->
+      <div class="ga-control-bar">
+        <div class="ga-params">
+          <div class="ga-param-item">
+            <label for="param-pop">Population: <strong id="val-pop" style="color:#FDBA74">40</strong></label>
+            <input type="range" id="param-pop" min="20" max="80" step="10" value="40" />
+          </div>
+          <div class="ga-param-item">
+            <label for="param-gen">Generations: <strong id="val-gen" style="color:#FDBA74">60</strong></label>
+            <input type="range" id="param-gen" min="30" max="120" step="10" value="60" />
+          </div>
+          <div class="ga-param-item">
+            <label for="param-mut">Mutation: <strong id="val-mut" style="color:#FDBA74">45%</strong></label>
+            <input type="range" id="param-mut" min="15" max="75" step="5" value="45" />
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn btn-primary" id="btn-run-ga">⚡ Evolve Schedule Now</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-retry-challenge" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.22)">
+            🎮 Try to Beat It Again
+          </button>
+        </div>
+
+        <div class="ga-progress-wrap">
+          <div class="ga-progress-track">
+            <div class="ga-progress-fill" id="ga-progress-fill"></div>
+          </div>
+          <div class="ga-status-line">
+            <span id="ga-status-gen">Ready to evolve...</span>
+            <span id="ga-status-evals">Evaluations: 0</span>
+            <span id="ga-status-audit" style="color:#86EFAC">Hard Constraints: Pending</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Verdict Banner -->
+      <div class="verdict-banner" id="verdict-banner">
+        <div>
+          <strong id="verdict-title" style="font-size:1.02rem">🧬 Genetic Algorithm ready!</strong>
+          <div id="verdict-sub" style="font-size:0.86rem">Hit Evolve to see live optimization vs. Random Search &amp; Sequential cooking.</div>
+        </div>
+        <span class="badge badge-basil" id="verdict-badge" style="font-size:0.84rem;padding:6px 12px">0 Hard Violations ✓</span>
+      </div>
+
+      <!-- 4-Way Showdown Leaderboard -->
+      <div class="showdown-grid">
+        <div class="showdown-card">
+          <small>🐢 Sequential Cook (Baseline)</small>
+          <div class="showdown-big" id="res-seq-time">—</div>
+          <div class="showdown-sub" id="res-seq-sub">Zero parallelism</div>
+        </div>
+        <div class="showdown-card">
+          <small>🎲 Random Search (Same Budget)</small>
+          <div class="showdown-big" id="res-rs-time">—</div>
+          <div class="showdown-sub" id="res-rs-sub">Equal evaluations</div>
+        </div>
+        <div class="showdown-card" id="card-player-res">
+          <small>👨‍🍳 <span class="chef-name-display">Chef</span>'s Manual Plan</small>
+          <div class="showdown-big" id="res-player-time">Skipped</div>
+          <div class="showdown-sub" id="res-player-sub">Play Step 4 to compete!</div>
+        </div>
+        <div class="showdown-card winner" id="card-ga-res">
+          <small style="color:var(--basil-dark)">🧬 ChefSync Genetic Algorithm</small>
+          <div class="showdown-big" id="res-ga-time" style="color:var(--basil-dark)">—</div>
+          <div class="showdown-sub" id="res-ga-sub">Optimal parallel plan</div>
+        </div>
+      </div>
+
+      <!-- Main Visualization Suite -->
+      <div class="card">
+        <div class="viz-tabs" role="tablist">
+          <button type="button" class="viz-tab active" data-viz="gantt">📊 Optimized Gantt Timeline</button>
+          <button type="button" class="viz-tab" data-viz="sim">🍳 Live Kitchen Simulator</button>
+          <button type="button" class="viz-tab" data-viz="chart">📈 Convergence Proof (GA vs. Random)</button>
+          <button type="button" class="viz-tab" data-viz="sheet">📋 Cooking Cheat Sheet</button>
+        </div>
+
+        <!-- TAB A: Gantt Timeline -->
+        <div class="viz-pane active" id="viz-gantt">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <span class="badge badge-active">Solid = Active Hands</span>
+              <span class="badge badge-passive">Striped = Passive Auto</span>
+              <span class="badge badge-hot">Gold Rim = Hot Dish (JIT Synced)</span>
+            </div>
+            <div class="toggle-group" id="gantt-view-toggle">
+              <button type="button" class="toggle-btn active" data-gantt-src="ga">🧬 GA Optimal</button>
+              <button type="button" class="toggle-btn" data-gantt-src="player" id="btn-gantt-player">👨‍🍳 Your Plan</button>
+              <button type="button" class="toggle-btn" data-gantt-src="rs">🎲 Random Best</button>
+            </div>
+          </div>
+
+          <div class="gantt-shell">
+            <div class="gantt-canvas" id="ga-gantt"></div>
+          </div>
+          <div class="gantt-tooltip" id="ga-gantt-tip">
+            <span>Hover or tap any colored bar to inspect exact start/end time, prerequisites, and appliance assignment.</span>
+          </div>
+        </div>
+
+        <!-- TAB B: Live Animated Kitchen Floorplan Simulator -->
+        <div class="viz-pane" id="viz-sim">
+          <div class="sim-controls">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-sim-play">▶ Play Kitchen</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-sim-reset">↺ Restart</button>
+            <span class="sim-clock" id="sim-clock">00:00 / 00:00</span>
+            <input type="range" class="sim-scrubber" id="sim-scrubber" min="0" max="30" step="0.1" value="0" aria-label="Simulation time scrubber" />
+            <div class="toggle-group">
+              <button type="button" class="toggle-btn active" data-speed="1">1×</button>
+              <button type="button" class="toggle-btn" data-speed="2.5">2.5×</button>
+              <button type="button" class="toggle-btn" data-speed="5">5×</button>
+            </div>
+          </div>
+
+          <div class="kitchen-floorplan" id="kitchen-floorplan"></div>
+
+          <div class="sim-ticker" id="sim-ticker">
+            <span style="font-size:1.2rem">🎙️</span>
+            <span id="sim-ticker-text">Press Play to watch the Chef and passive appliances execute the Genetic Algorithm schedule in parallel!</span>
+          </div>
+        </div>
+
+        <!-- TAB C: Live Convergence Curve -->
+        <div class="viz-pane" id="viz-chart">
+          <p style="margin:0 0 10px;font-size:0.86rem;color:var(--ink-soft)">
+            Proof of optimization: both <strong>Genetic Algorithm</strong> and <strong>Random Search</strong> receive the <strong>exact same number of fitness evaluations</strong>. Watch GA's crossover and selection steadily outperform random sampling toward the physical lower bound.
+          </p>
+          <div class="chart-wrap">
+            <canvas id="convergence-canvas" width="960" height="300"></canvas>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#15803D"></span>GA Best-So-Far Fitness</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#86EFAC"></span>GA Population Average</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#EA580C"></span>Random Search Best (Equal Budget)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#7C3AED"></span>Your Manual Score</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#0284C7;border-top:2px dashed #0284C7;height:0"></span>Physical Lower Bound (C<sub>max</sub>)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB D: Actionable Cooking Cheat Sheet -->
+        <div class="viz-pane" id="viz-sheet">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+            <p style="margin:0;font-size:0.86rem;color:var(--ink-soft)">Follow this exact parallel timetable in your real kitchen tonight — tick off each step as you go!</p>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-sheet">📋 Copy Timetable</button>
+          </div>
+          <div class="cheatsheet-list" id="cheatsheet-list"></div>
+        </div>
+      </div>
+
+      <!-- UN SDG 3 Interactive Impact Panel -->
+      <div class="sdg-panel" id="sdg-section">
+        <div class="sdg-header">
+          <div class="sdg-badge-box">
+            <div class="sdg-square" aria-hidden="true">
+              <small>SDG</small>
+              <span>3</span>
+            </div>
+            <div>
+              <span class="badge badge-basil">UN Sustainable Development Goal 3 • Primary Alignment</span>
+              <h3 style="margin:4px 0 2px;font-family:var(--font-display)">Good Health and Well-Being</h3>
+              <p style="margin:0;font-size:0.86rem;color:var(--ink-soft);max-width:650px">
+                "I don't have time to cook" is the #1 reason students and busy adults default to ultra-processed fast food and late-night delivery.
+                By cutting home cooking duration in half — and keeping every dish piping hot without reheating — ChefSync makes nutritious home-cooked meals practical every night, reducing daily stress and cutting wasted stove/reheat energy (<strong>SDG 12 co-benefit</strong>).
+              </p>
+            </div>
+          </div>
+
+          <div style="min-width:210px">
+            <label for="sdg-meals-slider" style="display:block;font-size:0.78rem;font-weight:800;color:var(--basil-dark);margin-bottom:4px">
+              Home Dinners / Week: <span id="sdg-meals-val">4</span>
+            </label>
+            <input type="range" id="sdg-meals-slider" min="1" max="7" value="4" style="width:100%;accent-color:#15803D" />
+          </div>
+        </div>
+
+        <div class="sdg-stats-grid">
+          <div class="sdg-stat">
+            <strong id="sdg-hours-year">— hrs / yr</strong>
+            <span>Personal free time reclaimed for rest, study, family, or exercise</span>
+          </div>
+          <div class="sdg-stat">
+            <strong id="sdg-healthy-meals">208 meals / yr</strong>
+            <span>Nutritious home-cooked dinners made faster than typical delivery waits</span>
+          </div>
+          <div class="sdg-stat">
+            <strong id="sdg-energy-saved">—% less waste</strong>
+            <span>Less kitchen idle time and zero reheating of cold dishes (SDG 12)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Technical Transparency Accordion (Academic Formulation & Dataset) -->
+      <details class="details-accordion">
+        <summary>
+          <span>🔬 Under the Hood: RCPSP Optimization Model, Genetic Algorithm &amp; Dataset</span>
+          <span style="font-size:0.82rem;color:var(--ink-muted)">Click to inspect ▾</span>
+        </summary>
+        <div class="details-body">
+          <div>
+            <h4>1. Problem Formulation (Kitchen RCPSP)</h4>
+            <p>
+              <strong>Decision Variables:</strong> Precedence-feasible task priority permutation <code>π = [t₁,…,tₙ]</code> plus per-hot-dish start offset vector <code>δ</code>, decoded via the Serial Schedule Generation Scheme (SSGS) into exact start times <code>sᵢ ≥ 0</code> and specific appliance unit assignments.
+            </p>
+            <p>
+              <strong>Objective Function (Minimize):</strong><br />
+              <code>F(π, δ) = C_max + 0.08 · P_cool + 0.02 · P_idle</code><br />
+              Minimizing total makespan <code>C_max = max(sᵢ + dᵢ)</code> maximizes free time saved, while soft penalties keep hot dishes synchronized at plating and minimize fragmented cook idle gaps.
+            </p>
+            <h4>2. Hard &amp; Soft Constraints</h4>
+            <p>
+              <strong>Hard (100% Enforced):</strong> DAG precedence (<code>sⱼ ≥ sᵢ + dᵢ</code>), active-cook capacity (<code>≤ H</code>), appliance capacity per station (<code>≤ Rₖ</code>), and non-preemptive completion of all <code>N</code> tasks.<br />
+              <strong>Soft (Penalized):</strong> Hot dishes finishing within ≤3 min of serving; smooth active work flow.
+            </p>
+          </div>
+          <div>
+            <h4>3. Genetic Algorithm Design</h4>
+            <p>
+              <strong>Selection:</strong> 3-way Tournament Selection + Elitism (top 2 individuals preserved).<br />
+              <strong>Crossover (85%):</strong> Hartmann's 1-Point Precedence-Preserving Order Crossover (guarantees 100% DAG-feasible offspring) + Uniform Crossover on hot-dish delay offsets.<br />
+              <strong>Mutation (45%):</strong> Precedence-safe Valid-Window Shift Mutation (moves a task strictly between its latest predecessor and earliest successor) + Bounded Step Delay Mutation.
+            </p>
+            <h4>4. Structured Recipe Dataset &amp; Calibration</h4>
+            <p>
+              Standard flat recipe CSVs (e.g., <em>Recipes Dataset: 64k Dishes</em>) list linear text without step durations, passive flags, or dependency graphs. Our task-DAG schema adapts the <strong>English Recipe Flow Graph (r-FG) Corpus</strong> (Yamakata et al., LREC 2020) for actions, tools, and dependencies, paired with step-time benchmarks calibrated from <strong>Food.com Recipes</strong> and <strong>Extended 64K Recipes</strong>.
+            </p>
+          </div>
+        </div>
+      </details>
+
+      <div class="step-footer-nav">
+        <button type="button" class="btn btn-secondary" data-goto="4">← Back to Manual Challenge</button>
+        <button type="button" class="btn btn-dark" data-goto="3">🍽️ Try Another Meal Scenario</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- SDG 3 Quick Modal -->
+  <div class="modal-backdrop" id="sdg-modal" role="dialog" aria-modal="true" aria-labelledby="sdg-modal-title">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div class="sdg-badge-box">
+          <div class="sdg-square"><small>SDG</small><span>3</span></div>
+          <div>
+            <span class="badge badge-basil">United Nations Sustainable Development Goal</span>
+            <h3 id="sdg-modal-title" style="margin:4px 0 0;font-family:var(--font-display)">SDG 3: Good Health and Well-Being</h3>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-sdg" aria-label="Close">✕</button>
+      </div>
+
+      <p style="font-size:0.92rem;color:var(--ink-soft);margin-top:14px">
+        Busy schedules push millions of students and working adults toward high-sodium, ultra-processed takeout because home cooking feels too slow.
+      </p>
+      <ul style="font-size:0.9rem;color:var(--ink-soft);padding-left:20px;display:grid;gap:8px">
+        <li><strong>Cuts Cooking Time by 50–65%:</strong> Overlapping passive steps (thawing, rice cooker, simmering, oven roasting) with active prep turns a 74-minute dinner into ~29 minutes.</li>
+        <li><strong>Encourages Nutritious Home Cooking:</strong> When cooking fresh ingredients is faster than waiting for a food delivery rider, healthy eating becomes the easy default choice.</li>
+        <li><strong>Reduces Stress &amp; Reclaims Free Time:</strong> Eliminates kitchen chaos and gives back 100+ hours per year for sleep, exercise, study, and mental well-being.</li>
+        <li><strong>SDG 12 Co-Benefit (Responsible Consumption):</strong> Synchronized hot finishing eliminates reheating cold side dishes and lowers wasted gas/electricity.</li>
+      </ul>
+
+      <div style="margin-top:18px;text-align:right">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-close-sdg-ok">Got It — Let's Optimize!</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <strong>ChefSync</strong> — Client-Side Evolutionary Meal Preparation Optimizer • Built with pure HTML, CSS &amp; JavaScript • Supports UN SDG 3: Good Health &amp; Well-Being
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="ga-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
